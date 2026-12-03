@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ВСМ Москва — Санкт-Петербург | Центр безопасности</title>
+  <script type="importmap">
+  {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { overflow: hidden; background: #050b18; color: #dff6ff; font-family: "Segoe UI", sans-serif; }
+    #scene { position: fixed; inset: 0; display: block; }
+
+    .panel { position: fixed; z-index: 2; padding: 14px;
+      background: linear-gradient(160deg, rgba(14,36,68,.88), rgba(5,12,28,.78));
+      border: 1px solid #1fd6ff55; border-radius: 16px; backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px #0008, inset 0 0 22px #1fd6ff18; }
+
+    header { top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-around; align-items: center; }
+    header small { display: block; color: #6fa8c0; letter-spacing: 3px; font-size: 10px; }
+    header b { font: 800 28px Consolas, monospace; color: #35e6ff; text-shadow: 0 0 14px #1fd6ff; }
+
+    #mode { padding: 10px 22px; border-radius: 8px; font-weight: 800; letter-spacing: 2px; color: #04101c; }
+    .normal { background: #35f28a; box-shadow: 0 0 20px #35f28a88; }
+    .warning { background: #ffc233; box-shadow: 0 0 20px #ffc23388; }
+    .alarm { background: #ff3b4e; box-shadow: 0 0 30px #ff3b4e; animation: blink .5s infinite alternate; }
+    .service { background: #4aa8ff; box-shadow: 0 0 20px #4aa8ff88; }
+    @keyframes blink { to { opacity: .35; } }
+
+    #left { left: 12px; top: 104px; width: 240px; max-height: calc(100vh - 260px); overflow: auto; }
+    #right { right: 12px; top: 104px; width: 252px; max-height: calc(100vh - 260px); overflow: auto; }
+    h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 8px 0; color: #35e6ff; }
+    #info { font-size: 12px; line-height: 1.5; color: #b9dbea; }
+    #radar { display: block; background: radial-gradient(circle, #0d4a5c, #04121f 70%); border-radius: 50%; }
+    #graph { display: block; background: #030b16; border: 1px solid #1fd6ff33; border-radius: 8px; }
+
+    button { cursor: pointer; padding: 10px 14px; font: 600 13px "Segoe UI", sans-serif; color: #dff6ff;
+      background: linear-gradient(#16406a, #0b2441); border: 1px solid #1fd6ff66; border-radius: 10px; transition: .15s; }
+    button:hover { transform: translateY(-2px); box-shadow: 0 0 18px #1fd6ffaa; }
+    button:active { transform: scale(.96); }
+    #left button { display: block; width: 100%; margin: 6px 0; text-align: left; }
+
+    footer { bottom: 12px; left: 12px; right: 12px; text-align: center; }
+    footer small { color: #6fa8c0; letter-spacing: 1px; }
+    #blocks { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 8px 0; }
+    #blocks span { padding: 6px 0; border-radius: 5px; font-size: 11px; background: #12693f; }
+    #blocks span.busy { background: #e32f43; box-shadow: 0 0 14px #ff3b4e; }
+    #blocks span.work { background: #2877d8; }
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    #brake { background: linear-gradient(#d4243a, #7a0d1c); border-color: #ff6b7a; letter-spacing: 1px; }
+    #go { background: linear-gradient(#178a55, #0a472c); border-color: #35f28a; }
+
+    #log { list-style: none; font-size: 11px; }
+    #log li { padding: 4px 0; border-bottom: 1px solid #ffffff18; }
+    #power { font-size: 12px; line-height: 1.8; }
+
+    #alert { position: fixed; z-index: 4; top: 108px; left: 50%; transform: translateX(-50%);
+      width: min(460px, 90vw); display: none; padding: 14px 20px; text-align: center; font-weight: 700;
+      background: #1a0d05ee; border: 2px solid #ffc233; border-radius: 12px; box-shadow: 0 0 30px #ffc23377; }
+    #disp { display: none; position: fixed; z-index: 4; left: 50%; bottom: 140px; transform: translateX(-50%);
+      background: linear-gradient(#ffb020, #a85d00); color: #fff; font-size: 15px; white-space: nowrap; }
+    #disp:hover { transform: translateX(-50%) scale(1.04); }
+    #passport { top: 50%; left: 50%; transform: translate(-50%,-50%); width: min(380px, 92vw);
+      display: none; z-index: 5; line-height: 1.9; font-size: 13px; }
+
+    #start { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+      gap: 24px; align-items: center; justify-content: center; text-align: center; padding: 20px;
+      background: linear-gradient(#1fd6ff12 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(90deg, #1fd6ff12 1px, transparent 1px) 0 0 / 40px 40px,
+        radial-gradient(circle, #143e68, #02060e 75%); }
+    #start h1 { font-size: clamp(24px, 4vw, 52px); letter-spacing: 3px; text-shadow: 0 0 30px #1fd6ff; }
+    #start p { color: #8fc4da; font-size: 18px; }
+    #startBtn { font-size: 20px; padding: 18px 52px; letter-spacing: 4px; animation: pulse 1.4s infinite alternate; }
+    @keyframes pulse { to { box-shadow: 0 0 34px #1fd6ff; } }
+
+    @media (max-width: 800px) {
+      #right { display: none; }
+      #left { width: 150px; }
+      #left button { font-size: 11px; padding: 7px; }
+      header b { font-size: 17px; }
+      header small { letter-spacing: 0; font-size: 8px; }
+      #blocks span { font-size: 8px; }
+      #disp { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="start">
+    <h1>ВСМ МОСКВА — САНКТ-ПЕТЕРБУРГ</h1>
+    <p>Симулятор систем безопасности. Вы — диспетчер и машинист.</p>
+    <button id="startBtn">НАЧАТЬ СМЕНУ</button>
+  </div>
+
+  <header class="panel">
+    <div><small>СКОРОСТЬ</small><b id="speed">360</b> км/ч</div>
+    <div><small>ПРОЙДЕНО</small><b id="km">0.0</b> км</div>
+    <div><small>ДО УГРОЗЫ</small><b id="dist">—</b></div>
+    <div><small>ОЧКИ</small><b id="score">0</b></div>
+    <div id="mode" class="normal">НОРМА</div>
+  </header>
+
+  <aside id="left" class="panel">
+    <h3>Сценарии и системы</h3>
+    <button data-act="obstacle">🦌 Препятствие на пути</button>
+    <button data-act="bridge">🌉 Вибрация моста</button>
+    <button data-act="fog">🌫 Туман</button>
+    <button data-act="thermal">🔥 Тепловизор</button>
+    <button data-act="traction">⚡ Тяговая сеть</button>
+    <button data-act="input">🔋 Ввод автоматики</button>
+    <button data-act="link">📡 Отказ канала связи</button>
+    <button data-act="double">🚄 8 / 16 вагонов</button>
+    <button data-act="service">🔧 Технологическое окно</button>
+    <button data-act="camera">🎥 Сменить камеру</button>
+    <h3>Что происходит</h3>
+    <p id="info">Выберите сценарий. Кликните по плите, чтобы открыть паспорт.</p>
+  </aside>
+
+  <aside id="right" class="panel">
+    <h3>Радар препятствий</h3>
+    <canvas id="radar" width="220" height="220"></canvas>
+    <h3>Акселерометр моста</h3>
+    <canvas id="graph" width="220" height="80"></canvas>
+    <h3>Питание и связь</h3>
+    <div id="power"></div>
+    <h3>Журнал</h3>
+    <ul id="log"></ul>
+  </aside>
+
+  <footer class="panel">
+    <small id="axles"></small>
+    <div id="blocks"></div>
+    <div class="actions">
+      <button id="brake">ЭКСТРЕННОЕ ТОРМОЖЕНИЕ [Пробел]</button>
+      <button id="go">ПРОДОЛЖИТЬ ДВИЖЕНИЕ</button>
+    </div>
+  </footer>
+
+  <button id="disp"></button>
+  <div id="alert"></div>
+  <div id="passport" class="panel">
+    <h3>Электронный паспорт плиты</h3>
+    <div id="passportData"></div>
+    <button id="closePassport">Закрыть</button>
+  </div>
+
+  <script type="module" src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>

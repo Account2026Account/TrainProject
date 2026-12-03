@@ -1,0 +1,39 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { overflow: hidden; background: #050b18; color: #dff6ff; font-family: "Segoe UI", sans-serif; }
+#scene { position: fixed; inset: 0; }
+.panel { position: fixed; background: rgba(8,20,40,.75); border: 1px solid #1fd6ff55;
+  border-radius: 14px; backdrop-filter: blur(8px); box-shadow: 0 0 24px #1fd6ff22; padding: 12px; }
+header { top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-around; align-items: center; }
+header small { display: block; color: #6fa8c0; letter-spacing: 2px; font-size: 10px; }
+header b { font-size: 26px; color: #1fd6ff; }
+#mode { padding: 8px 18px; border-radius: 8px; font-weight: 800; color: #04101c; }
+.normal { background: #35f28a; } .warning { background: #ffc233; }
+.alarm { background: #ff3b4e; animation: blink .5s infinite alternate; }
+.service { background: #4aa8ff; }
+@keyframes blink { to { opacity: .4; } }
+#left { left: 10px; top: 95px; width: 230px; }
+#right { right: 10px; top: 95px; width: 246px; max-height: calc(100vh - 240px); overflow: auto; }
+h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin: 6px 0; color: #1fd6ff; }
+button { cursor: pointer; background: #0e2a48; color: #dff6ff; border: 1px solid #1fd6ff66;
+  border-radius: 8px; padding: 9px 12px; font-weight: 600; }
+button:hover { background: #15416c; box-shadow: 0 0 12px #1fd6ff88; }
+#left button { display: block; width: 100%; margin: 5px 0; text-align: left; }
+footer { bottom: 10px; left: 10px; right: 10px; text-align: center; }
+#blocks { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 8px 0; }
+#blocks span { padding: 5px; border-radius: 4px; font-size: 11px; background: #12693f; }
+#blocks span.busy { background: #c92a3b; }
+.actions { display: flex; gap: 10px; justify-content: center; }
+#brake { background: #8f1424; border-color: #ff3b4e; }
+#log { list-style: none; font-size: 11px; } #log li { padding: 3px 0; border-bottom: 1px solid #ffffff18; }
+#power { font-size: 12px; line-height: 1.6; }
+#alert { position: fixed; top: 100px; left: 50%; transform: translateX(-50%); max-width: 460px;
+  padding: 12px 20px; border-radius: 10px; background: #000c; border: 2px solid #ffc233; text-align: center; display: none; }
+#passport { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 360px; display: none; z-index: 5; line-height: 1.8; }
+#start { position: fixed; inset: 0; z-index: 10; background: radial-gradient(#12365c, #02060e);
+  display: flex; flex-direction: column; gap: 20px; align-items: center; justify-content: center; text-align: center; }
+#start h1 { font-size: clamp(22px, 4vw, 44px); text-shadow: 0 0 25px #1fd6ff; }
+#startBtn { font-size: 20px; padding: 16px 40px; }
+@media (max-width: 800px) {
+  #right { display: none; } #left { width: 150px; font-size: 11px; }
+  header b { font-size: 17px; } #blocks span { font-size: 8px; padding: 3px 0; }
+}
